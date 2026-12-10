@@ -1,30 +1,28 @@
 <template>
     <div>
-        <ProductDetails :product="product" />
+        <p v-if="status !== 'success'" class="text-gray-500">Chargement du produit...</p>
+        <ProductDetails v-else-if="product" :product="product" />
     </div>
 </template>
 
 <script setup>
-    // Récupération de l'id depuis l'URL (/products/:id)
     const route = useRoute()
     const id = route.params.id
 
-    // Utilise le layout layouts/Product.vue
     definePageMeta({ layout: 'product' })
 
-    // La clé unique force un nouveau fetch pour chaque id
-    // (sinon useFetch réutilise le résultat mis en cache)
-    const { data: product } = await useFetch(
+    // key unique par id + requête faite dans le navigateur
+    const { data: product, status } = await useFetch(
         `https://fakestoreapi.com/products/${id}`,
-        { key: `product-${id}` }
+        { key: `product-${id}`, server: false }
     )
 
-    // On lève une erreur si le produit n'existe pas, pour afficher error.vue
-    // fatal force l'affichage de l'erreur même côté navigateur
-    if (!product.value)
-        throw createError({ statusCode: 404, statusMessage: "Product does not exist", fatal: true })
-
-    useHead({ title: `${product.value.title} - FakeStore` })
+    // Erreur 404 si le produit n'existe pas (affiche error.vue)
+    watch(status, (s) => {
+        if (s === 'error' || (s === 'success' && !product.value)) {
+            showError({ statusCode: 404, statusMessage: 'Product does not exist' })
+        }
+    }, { immediate: true })
 </script>
 
 <style scoped>
