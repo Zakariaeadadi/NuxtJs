@@ -7,4 +7,5 @@ npm run build    # build de production
 ```
 
 ## Déploiement Netlify
-Build command : `npm run build` — Netlify détecte automatiquement Nuxt 3.
+
+https://charming-cannoli-19167d.netlify.app/
